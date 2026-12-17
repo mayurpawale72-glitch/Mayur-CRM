@@ -1,0 +1,6 @@
+{
+  "name": "BizGrow AI CRM",
+  "description": "All-in-one multi-tenant business management, CRM, WhatsApp marketing, AI creative studio, ads, and automation SaaS platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

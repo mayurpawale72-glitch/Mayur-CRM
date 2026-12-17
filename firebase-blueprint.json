@@ -1,0 +1,425 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated SaaS user profile, preferences, and subscription metadata.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "language": { "type": "string", "enum": ["en", "mr"] },
+        "darkMode": { "type": "boolean" },
+        "activeBusinessId": { "type": "string" },
+        "subscriptionPlanId": { "type": "string" },
+        "subscriptionStatus": { "type": "string", "enum": ["TRIAL", "ACTIVE", "EXPIRED", "CANCELLED"] },
+        "accountStatus": { "type": "string", "enum": ["ACTIVE", "SUSPENDED"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["userId", "email", "displayName", "language", "darkMode", "subscriptionPlanId", "subscriptionStatus", "createdAt", "updatedAt"]
+    },
+    "Business": {
+      "title": "Business",
+      "description": "Tenant business workspace providing strict businessId isolation.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string" },
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "address": { "type": "string" },
+        "brandColorHex": { "type": "string" },
+        "logoUri": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "category", "createdAt", "updatedAt"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Business-isolated CRM customer record.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "company": { "type": "string" },
+        "notes": { "type": "string" },
+        "labelIds": { "type": "array" },
+        "totalPurchases": { "type": "number" },
+        "purchaseCount": { "type": "integer" },
+        "lastActivity": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "ownerId", "name", "phone", "createdAt", "updatedAt"]
+    },
+    "Lead": {
+      "title": "Lead",
+      "description": "CRM sales lead attached to a pipeline stage.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "source": { "type": "string" },
+        "priority": { "type": "string", "enum": ["HIGH", "MEDIUM", "LOW"] },
+        "estimatedValue": { "type": "number" },
+        "pipelineId": { "type": "string" },
+        "stageName": { "type": "string" },
+        "status": { "type": "string", "enum": ["OPEN", "WON", "LOST"] },
+        "followUpDate": { "type": "string" },
+        "nextAction": { "type": "string" },
+        "notes": { "type": "string" },
+        "lostReason": { "type": "string" },
+        "assignedMemberName": { "type": "string" },
+        "labelIds": { "type": "array" },
+        "convertedCustomerId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "ownerId", "name", "phone", "source", "priority", "stageName", "status", "createdAt", "updatedAt"]
+    },
+    "Pipeline": {
+      "title": "Pipeline",
+      "description": "Customizable sales pipeline with ordered stages.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "name": { "type": "string" },
+        "defaultPipeline": { "type": "boolean" },
+        "stages": { "type": "array" },
+        "stageColors": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "ownerId", "name", "stages", "createdAt", "updatedAt"]
+    },
+    "LabelTag": {
+      "title": "LabelTag",
+      "description": "Color-coded label tag for customer and lead segmentation.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "name": { "type": "string" },
+        "colorHex": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "ownerId", "name", "colorHex", "createdAt", "updatedAt"]
+    },
+    "CrmTask": {
+      "title": "CrmTask",
+      "description": "Follow-up task or reminder assigned within a business.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "dueDate": { "type": "string" },
+        "priority": { "type": "string", "enum": ["HIGH", "MEDIUM", "LOW"] },
+        "status": { "type": "string", "enum": ["PENDING", "IN_PROGRESS", "COMPLETED"] },
+        "assignedMemberName": { "type": "string" },
+        "relatedLeadId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "ownerId", "title", "priority", "status", "createdAt", "updatedAt"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "CRM timeline entry for customer or lead actions.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "entityType": { "type": "string" },
+        "entityId": { "type": "string" },
+        "title": { "type": "string" },
+        "details": { "type": "string" },
+        "actorName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "ownerId", "entityType", "title", "createdAt"]
+    },
+    "WhatsAppConversation": {
+      "title": "WhatsAppConversation",
+      "description": "Shared team inbox thread for WhatsApp Cloud API.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "customerPhone": { "type": "string" },
+        "customerName": { "type": "string" },
+        "lastMessage": { "type": "string" },
+        "unreadCount": { "type": "integer" },
+        "status": { "type": "string" },
+        "assignedMemberName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "ownerId", "customerPhone", "customerName", "status", "createdAt", "updatedAt"]
+    },
+    "WhatsAppMessage": {
+      "title": "WhatsAppMessage",
+      "description": "WhatsApp message record with delivery status.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "conversationId": { "type": "string" },
+        "direction": { "type": "string", "enum": ["INBOUND", "OUTBOUND"] },
+        "body": { "type": "string" },
+        "mediaType": { "type": "string" },
+        "templateName": { "type": "string" },
+        "deliveryStatus": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "ownerId", "conversationId", "direction", "body", "deliveryStatus", "createdAt"]
+    },
+    "WhatsAppCampaign": {
+      "title": "WhatsAppCampaign",
+      "description": "WhatsApp template campaign record.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "name": { "type": "string" },
+        "templateName": { "type": "string" },
+        "languageCode": { "type": "string" },
+        "targetLabel": { "type": "string" },
+        "status": { "type": "string" },
+        "sentCount": { "type": "integer" },
+        "deliveredCount": { "type": "integer" },
+        "readCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "ownerId", "name", "templateName", "status", "createdAt", "updatedAt"]
+    },
+    "AdCampaign": {
+      "title": "AdCampaign",
+      "description": "Meta Ads or Google Ads campaign definition and metrics.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "platform": { "type": "string", "enum": ["META", "GOOGLE"] },
+        "name": { "type": "string" },
+        "objective": { "type": "string" },
+        "budgetType": { "type": "string" },
+        "budgetAmount": { "type": "number" },
+        "targetLocation": { "type": "string" },
+        "targetAudience": { "type": "string" },
+        "headline": { "type": "string" },
+        "primaryText": { "type": "string" },
+        "cta": { "type": "string" },
+        "landingUrl": { "type": "string" },
+        "keywords": { "type": "string" },
+        "status": { "type": "string" },
+        "impressions": { "type": "integer" },
+        "reach": { "type": "integer" },
+        "clicks": { "type": "integer" },
+        "leadsCount": { "type": "integer" },
+        "spend": { "type": "number" },
+        "conversions": { "type": "integer" },
+        "externalCampaignId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "ownerId", "platform", "name", "objective", "budgetAmount", "status", "createdAt", "updatedAt"]
+    },
+    "SocialPost": {
+      "title": "SocialPost",
+      "description": "Scheduled or drafted Facebook/Instagram post.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "platform": { "type": "string" },
+        "caption": { "type": "string" },
+        "hashtags": { "type": "string" },
+        "mediaUri": { "type": "string" },
+        "scheduledAtMillis": { "type": "integer" },
+        "status": { "type": "string" },
+        "errorMessage": { "type": "string" },
+        "externalPostId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "ownerId", "platform", "caption", "status", "createdAt", "updatedAt"]
+    },
+    "AutomationWorkflow": {
+      "title": "AutomationWorkflow",
+      "description": "Trigger-condition-action CRM automation workflow.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "name": { "type": "string" },
+        "triggerType": { "type": "string" },
+        "conditionExpr": { "type": "string" },
+        "delayMinutes": { "type": "integer" },
+        "actionType": { "type": "string" },
+        "actionConfig": { "type": "string" },
+        "active": { "type": "boolean" },
+        "executionCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "ownerId", "name", "triggerType", "actionType", "active", "createdAt", "updatedAt"]
+    },
+    "AutomationLog": {
+      "title": "AutomationLog",
+      "description": "Execution or error log for an automation workflow.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "workflowId": { "type": "string" },
+        "workflowName": { "type": "string" },
+        "triggerEvent": { "type": "string" },
+        "actionExecuted": { "type": "string" },
+        "status": { "type": "string" },
+        "message": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "ownerId", "workflowId", "workflowName", "status", "createdAt"]
+    },
+    "TeamMember": {
+      "title": "TeamMember",
+      "description": "Employee member within a business with role and metrics.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "role": { "type": "string", "enum": ["OWNER", "ADMIN", "MANAGER", "SALES", "MARKETING"] },
+        "permissions": { "type": "string" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "ownerId", "name", "email", "role", "active", "createdAt", "updatedAt"]
+    },
+    "IntegrationConfig": {
+      "title": "IntegrationConfig",
+      "description": "Non-secret integration metadata and connection status per business.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "provider": { "type": "string" },
+        "accountName": { "type": "string" },
+        "accountId": { "type": "string" },
+        "status": { "type": "string" },
+        "lastSyncNote": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "ownerId", "provider", "status", "createdAt", "updatedAt"]
+    },
+    "AiGeneration": {
+      "title": "AiGeneration",
+      "description": "Saved Gemini AI copywriting or image creative output.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "type": { "type": "string", "enum": ["CONTENT", "IMAGE"] },
+        "category": { "type": "string" },
+        "language": { "type": "string" },
+        "prompt": { "type": "string" },
+        "outputText": { "type": "string" },
+        "localImagePath": { "type": "string" },
+        "aspectRatio": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "ownerId", "type", "category", "prompt", "createdAt"]
+    },
+    "SubscriptionPlan": {
+      "title": "SubscriptionPlan",
+      "description": "Editable SaaS subscription tier managed by Super Admin.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "priceInr": { "type": "integer" },
+        "durationDays": { "type": "integer" },
+        "maxBusinesses": { "type": "integer" },
+        "maxContacts": { "type": "integer" },
+        "maxTeamMembers": { "type": "integer" },
+        "features": { "type": "string" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "priceInr", "durationDays", "maxBusinesses", "maxContacts", "maxTeamMembers", "active", "createdAt", "updatedAt"]
+    },
+    "PaymentRecord": {
+      "title": "PaymentRecord",
+      "description": "Subscription billing transaction or Razorpay order verification request.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string" },
+        "businessId": { "type": "string" },
+        "planId": { "type": "string" },
+        "planName": { "type": "string" },
+        "billingCycle": { "type": "string" },
+        "amountInr": { "type": "integer" },
+        "couponCode": { "type": "string" },
+        "status": { "type": "string" },
+        "gatewayOrderId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "planId", "planName", "billingCycle", "amountInr", "status", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Security and platform audit trail entry.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string" },
+        "businessId": { "type": "string" },
+        "action": { "type": "string" },
+        "actorEmail": { "type": "string" },
+        "details": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "action", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "User profile & preferences" },
+    "/businesses/{businessId}": { "schema": { "$ref": "#/entities/Business" }, "description": "Multi-tenant business accounts" },
+    "/customers/{customerId}": { "schema": { "$ref": "#/entities/Customer" }, "description": "Business CRM customers" },
+    "/leads/{leadId}": { "schema": { "$ref": "#/entities/Lead" }, "description": "Business CRM leads" },
+    "/pipelines/{pipelineId}": { "schema": { "$ref": "#/entities/Pipeline" }, "description": "Custom sales pipelines" },
+    "/labels/{labelId}": { "schema": { "$ref": "#/entities/LabelTag" }, "description": "Custom color-coded labels" },
+    "/tasks/{taskId}": { "schema": { "$ref": "#/entities/CrmTask" }, "description": "Tasks and follow-up reminders" },
+    "/activities/{activityId}": { "schema": { "$ref": "#/entities/ActivityLog" }, "description": "CRM activity timeline" },
+    "/whatsapp_conversations/{conversationId}": { "schema": { "$ref": "#/entities/WhatsAppConversation" }, "description": "WhatsApp Cloud API inbox threads" },
+    "/whatsapp_messages/{messageId}": { "schema": { "$ref": "#/entities/WhatsAppMessage" }, "description": "WhatsApp messages" },
+    "/whatsapp_campaigns/{campaignId}": { "schema": { "$ref": "#/entities/WhatsAppCampaign" }, "description": "WhatsApp broadcast campaigns" },
+    "/ad_campaigns/{campaignId}": { "schema": { "$ref": "#/entities/AdCampaign" }, "description": "Meta and Google Ads campaigns" },
+    "/social_posts/{postId}": { "schema": { "$ref": "#/entities/SocialPost" }, "description": "Social media scheduled posts" },
+    "/automation_workflows/{workflowId}": { "schema": { "$ref": "#/entities/AutomationWorkflow" }, "description": "Automation workflows" },
+    "/automation_logs/{logId}": { "schema": { "$ref": "#/entities/AutomationLog" }, "description": "Automation execution logs" },
+    "/team_members/{memberId}": { "schema": { "$ref": "#/entities/TeamMember" }, "description": "Business team members" },
+    "/integrations/{integrationId}": { "schema": { "$ref": "#/entities/IntegrationConfig" }, "description": "Business integration status" },
+    "/ai_generations/{generationId}": { "schema": { "$ref": "#/entities/AiGeneration" }, "description": "Saved Gemini AI generations" },
+    "/subscription_plans/{planId}": { "schema": { "$ref": "#/entities/SubscriptionPlan" }, "description": "SaaS subscription plans" },
+    "/payments/{paymentId}": { "schema": { "$ref": "#/entities/PaymentRecord" }, "description": "Subscription payments" },
+    "/audit_logs/{logId}": { "schema": { "$ref": "#/entities/AuditLog" }, "description": "Platform audit logs" }
+  }
+}
